@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CivicGuide - Your Interactive Election Assistant</title>
+  <meta name="description" content="An interactive web application to help you understand the US election process, timelines, and terminology.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  
+  <!-- Navigation & Score Bar -->
+  <nav class="navbar">
+    <div class="logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+      <span>CivicGuide</span>
+    </div>
+    <div class="score-container">
+      <span class="score-label">Civics Score</span>
+      <div class="score-pill">
+        <span id="score-value">0</span> PT
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-content">
+      <h1 class="animate-up">Democracy, <span class="highlight">Decoded.</span></h1>
+      <p class="animate-up delay-1">Understand the election process, check your eligibility, and master the political jargon in an interactive journey.</p>
+      <a href="#timeline" class="btn-primary animate-up delay-2">Start the Journey</a>
+    </div>
+    <div class="hero-bg-glow"></div>
+  </header>
+
+  <main>
+    
+    <!-- SECTION 1: Interactive Timeline -->
+    <section id="timeline" class="section timeline-section">
+      <div class="section-header">
+        <h2>The Election Flow</h2>
+        <p>Follow the roadmap of an election year. Click on each stage to uncover what really happens behind the scenes.</p>
+      </div>
+
+      <div class="timeline-container">
+        <div class="timeline-line"></div>
+        
+        <div class="timeline-node" data-stage="primary" onclick="showTimelineDetail('primary')">
+          <div class="node-icon">1</div>
+          <div class="node-label">Primaries & Caucuses</div>
+        </div>
+        
+        <div class="timeline-node" data-stage="convention" onclick="showTimelineDetail('convention')">
+          <div class="node-icon">2</div>
+          <div class="node-label">National Conventions</div>
+        </div>
+        
+        <div class="timeline-node" data-stage="campaign" onclick="showTimelineDetail('campaign')">
+          <div class="node-icon">3</div>
+          <div class="node-label">General Campaign</div>
+        </div>
+        
+        <div class="timeline-node" data-stage="election" onclick="showTimelineDetail('election')">
+          <div class="node-icon">4</div>
+          <div class="node-label">Election Day</div>
+        </div>
+      </div>
+
+      <!-- Timeline Detail Modal/Card -->
+      <div id="timeline-detail" class="detail-card glass-panel hidden">
+        <h3 id="td-title">Stage Title</h3>
+        <p id="td-desc">Stage description goes here.</p>
+        <button class="btn-secondary" onclick="closeTimelineDetail()">Got it! <span class="pts-badge">+10 pts</span></button>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Am I Eligible? Quiz -->
+    <section id="quiz" class="section quiz-section">
+      <div class="section-header">
+        <h2>Am I Eligible?</h2>
+        <p>Take this quick 3-step quiz to find out if you're ready to cast your vote.</p>
+      </div>
+
+      <div class="quiz-container glass-panel">
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="quiz-progress"></div>
+        </div>
+
+        <!-- Question 1 -->
+        <div class="quiz-step active" id="q1">
+          <h3>1. How old will you be on Election Day?</h3>
+          <div class="options">
+            <button class="quiz-btn" onclick="nextQuizStep('q2', true)">18 or older</button>
+            <button class="quiz-btn" onclick="showQuizResult(false, 'You must be at least 18 years old to vote in most elections.', 'q1')">Under 18</button>
+          </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="quiz-step" id="q2">
+          <h3>2. Are you a U.S. Citizen?</h3>
+          <div class="options">
+            <button class="quiz-btn" onclick="nextQuizStep('q3', true)">Yes</button>
+            <button class="quiz-btn" onclick="showQuizResult(false, 'Currently, only U.S. Citizens are eligible to vote in federal elections.', 'q2')">No</button>
+          </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="quiz-step" id="q3">
+          <h3>3. Where are you planning to vote? (Select State)</h3>
+          <p class="sub-text">Registration deadlines vary heavily by state.</p>
+          <div class="select-wrapper">
+            <select id="state-select">
+              <option value="" disabled selected>Select your state...</option>
+              <option value="CA">California</option>
+              <option value="NY">New York</option>
+              <option value="TX">Texas</option>
+              <option value="FL">Florida</option>
+              <option value="OH">Ohio</option>
+            </select>
+          </div>
+          <div id="state-dates-container" style="color: var(--accent-teal); font-size: 0.9rem; margin-top: 15px;"></div>
+          <div class="options" style="margin-top: 20px;">
+            <button class="quiz-btn" onclick="finishQuiz()">Finish</button>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div class="quiz-step" id="quiz-result">
+          <h3 id="result-title">Result</h3>
+          <p id="result-desc"></p>
+          <a id="register-link" href="#" target="_blank" class="btn-primary hidden" style="display:inline-block; margin-top:20px;">Register to Vote</a>
+          <button class="btn-secondary" onclick="resetQuiz()" style="margin-top:20px;">Restart Quiz</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 3: Ballot Decoder -->
+    <section id="decoder" class="section decoder-section">
+      <div class="section-header">
+        <h2>Ballot Decoder</h2>
+        <p>Political jargon can be confusing. Use our decoder to translate complex terms into plain English.</p>
+      </div>
+
+      <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input type="text" id="decoder-search" placeholder="Search for terms like 'Incumbent' or 'Referendum'..." onkeyup="filterGlossary()">
+      </div>
+
+      <div class="glossary-grid" id="glossary-grid">
+        <!-- populated by js -->
+      </div>
+    </section>
+
+    <!-- SECTION 4: Myth-Busters -->
+    <section id="myths" class="section myths-section">
+      <div class="section-header">
+        <h2>Myth-Busters</h2>
+        <p>Let's debunk some common misconceptions about the election process. Click a card to reveal the truth!</p>
+      </div>
+      
+      <div class="myth-grid">
+        
+        <div class="myth-card" onclick="flipMyth(this)">
+          <div class="myth-card-inner">
+            <div class="myth-card-front glass-panel">
+              <span class="myth-tag">Myth</span>
+              <h3>"My vote doesn't actually count because of the Electoral College."</h3>
+              <p class="click-hint">Click to flip</p>
+            </div>
+            <div class="myth-card-back glass-panel">
+              <span class="fact-tag">Fact</span>
+              <p>Your local vote determines which candidate gets your state's electoral votes in a "winner-take-all" system (in 48 states). In local and state elections, popular vote strictly decides the winner!</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="myth-card" onclick="flipMyth(this)">
+          <div class="myth-card-inner">
+            <div class="myth-card-front glass-panel">
+              <span class="myth-tag">Myth</span>
+              <h3>"I missed the registration deadline, so I can't vote at all."</h3>
+              <p class="click-hint">Click to flip</p>
+            </div>
+            <div class="myth-card-back glass-panel">
+              <span class="fact-tag">Fact</span>
+              <p>22 states and Washington D.C. offer Same-Day Voter Registration! You can register and vote on actual Election Day in places like California, Nevada, and Colorado.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 5: The Road to 270 (Mermaid Diagram) -->
+    <section id="flowchart" class="section flowchart-section">
+      <div class="section-header">
+        <h2>The Road to 270</h2>
+        <p>How does a candidate actually win the presidency? Check out this flow showing the Electoral College path.</p>
+      </div>
+      <div class="glass-panel" style="text-align: center; overflow-x: auto;">
+        <div class="mermaid">
+          graph TD
+            A[Citizens Cast Popular Vote] --> B(State Popular Vote Tallied)
+            B --> C{Winner-Take-All?}
+            C -- Yes (48 States) --> D[Candidate Gets All State Electors]
+            C -- No (ME & NE) --> E[Electors Split by District]
+            D --> F[Electors Vote in December]
+            E --> F
+            F --> G[Congress Counts Votes in January]
+            G --> H{270 or More Votes?}
+            H -- Yes --> I[President is Elected!]
+            H -- No --> J[House of Representatives Decides]
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Created for an educational project. Data is illustrative and meant to encourage civic engagement.</p>
+  </footer>
+
+  <div id="floating-score" class="floating-score">+10</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({ 
+      startOnLoad: true, 
+      theme: 'dark',
+      themeVariables: {
+        primaryColor: '#0f172a',
+        primaryTextColor: '#f8fafc',
+        primaryBorderColor: '#8b5cf6',
+        lineColor: '#14b8a6',
+        secondaryColor: 'rgba(255, 255, 255, 0.05)',
+        tertiaryColor: '#14b8a6'
+      }
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
